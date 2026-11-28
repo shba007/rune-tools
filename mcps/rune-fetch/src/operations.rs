@@ -4,6 +4,9 @@ use serde_json::{Value, json};
 use crate::types::{FetchPayload, FetchResult};
 
 pub fn execute_tool(req: ToolCallRequest) -> Result<Value, String> {
+    if req.name.rsplit("__").next() == Some("http_fetch") {
+        return crate::http_fetch::fetch(&req.arguments, crate::http_fetch::native_response);
+    }
     execute_tool_with_fetcher(req, |url| {
         #[cfg(not(target_arch = "wasm32"))]
         {

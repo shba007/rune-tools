@@ -1,0 +1,19 @@
+[package]
+name = "rune-sqlite"
+description = "Bounded read-only queries and schema inspection for a configured SQLite database"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "rune-sqlite-native"
+path = "src/main.rs"
+
+[dependencies]
+rune-pdk.workspace = true
+rune-sidecar.workspace = true
+serde_json.workspace = true
+rusqlite = { version = "0.40.2", features = ["bundled", "extra_check", "hooks", "limits"] }
+
+[dev-dependencies]
+tempfile.workspace = true

@@ -17,6 +17,7 @@ members = [
   "mcps/rune-sequential-thinking",
   "mcps/rune-shell",
   "mcps/rune-slides",
+  "mcps/rune-sqlite",
   # "mcps/rune-ssh",
   "mcps/rune-time",
   "mcps/rune-video",

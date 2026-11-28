@@ -1,0 +1,16 @@
+[plugin]
+name = "rune-sqlite"
+version = "0.1.0"
+execution_model = "native"
+description = "Read-only queries and schema inspection for one local SQLite database"
+authors = ["Shirsendu Bairagi"]
+license = "MIT"
+
+[configuration]
+schema_version = 1
+
+[configuration.fields.sqlite_database]
+type = "string"
+description = "Absolute path to the existing SQLite database approved by the operator."
+required = true
+env = ["RUNE_SQLITE_DATABASE"]

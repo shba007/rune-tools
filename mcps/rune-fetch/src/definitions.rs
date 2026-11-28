@@ -1,8 +1,13 @@
-use rune_pdk::{PromptDefinition, ResourceDefinition, ToolDefinition, ToolRules};
+use rune_pdk::{
+    PromptDefinition, ResourceDefinition, ToolDefinition, ToolDefinitionWithOutputSchema, ToolRules,
+};
 use serde_json::json;
 
 pub fn tool_definitions() -> Vec<ToolDefinition> {
-    vec![ToolDefinition {
+    vec![ToolDefinition::new("http_fetch", "Fetch one HTTP page as Markdown or JSON, with status and a next-page URL when available.", json!({
+        "type":"object","required":["url"],"additionalProperties":false,
+        "properties":{"url":{"type":"string","description":"HTTP or HTTPS URL to fetch."}}
+    })).with_rules(ToolRules::read_only_network(["*"])), ToolDefinition {
         name: "fetch".to_string(),
         description:
             "Fetches a URL from the internet and extracts its contents as markdown (or raw text)."
@@ -37,6 +42,24 @@ pub fn tool_definitions() -> Vec<ToolDefinition> {
         }),
         rules: Some(ToolRules::read_only_network(["*"])),
     }]
+}
+
+pub fn published_tool_definitions() -> Vec<ToolDefinitionWithOutputSchema> {
+    tool_definitions().into_iter().map(|definition| {
+        let output_schema = (definition.name == "http_fetch").then(|| json!({
+            "type":"object",
+            "properties": {
+                "url":{"type":"string","description":"Requested source URL."},
+                "status":{"type":"integer","description":"HTTP response status, including non-success statuses."},
+                "contentType":{"type":["string","null"],"description":"Content-Type when supplied by the host."},
+                "format":{"type":"string","enum":["markdown","json"],"description":"Format of the content field."},
+                "content":{"description":"Parsed JSON or Markdown text."},
+                "nextUrl":{"type":["string","null"],"description":"Next HTTP page URL when supplied."}
+            },
+            "required":["url","status","contentType","format","content","nextUrl"],"additionalProperties":false
+        }));
+        ToolDefinitionWithOutputSchema { definition, output_schema }
+    }).collect()
 }
 
 pub fn resource_definitions() -> Vec<ResourceDefinition> {

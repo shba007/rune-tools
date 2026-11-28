@@ -1,4 +1,5 @@
 pub mod definitions;
+mod http_fetch;
 pub mod operations;
 pub mod types;
 
@@ -21,7 +22,9 @@ pub fn mcp_info(_: ()) -> extism_pdk::FnResult<String> {
 #[cfg(target_arch = "wasm32")]
 #[extism_pdk::plugin_fn]
 pub fn mcp_list_tools(_: ()) -> extism_pdk::FnResult<String> {
-    Ok(serde_json::to_string(&definitions::tool_definitions())?)
+    Ok(serde_json::to_string(
+        &definitions::published_tool_definitions(),
+    )?)
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -64,6 +67,10 @@ pub fn mcp_call_tool(input: String) -> extism_pdk::FnResult<String> {
         }
     };
 
+    if request.name == "http_fetch" {
+        let output = http_fetch::result(http_fetch::fetch(&request.arguments, wasm_response));
+        return Ok(serde_json::to_string(&output)?);
+    }
     let result = operations::execute_tool_with_fetcher(request, wasm_fetch);
 
     let output = match result {
@@ -136,6 +143,19 @@ pub fn mcp_get_prompt(input: String) -> extism_pdk::FnResult<String> {
 
 #[cfg(target_arch = "wasm32")]
 fn wasm_fetch(url: &str) -> Result<String, String> {
+    let res = wasm_response(url)?;
+    if !(200..300).contains(&res.status) {
+        return Err(format!(
+            "HTTP request returned error status: {}. Check that the URL is accessible.",
+            res.status
+        ));
+    }
+    let text = String::from_utf8_lossy(&res.body);
+    Ok(text.strip_prefix('\u{feff}').unwrap_or(&text).to_string())
+}
+
+#[cfg(target_arch = "wasm32")]
+fn wasm_response(url: &str) -> Result<http_fetch::Response, String> {
     let req = extism_pdk::HttpRequest::new(url)
         .with_method("GET")
         .with_header(
@@ -154,20 +174,16 @@ fn wasm_fetch(url: &str) -> Result<String, String> {
         )
     })?;
 
-    let status = res.status_code();
-    if !(200..300).contains(&status) {
-        return Err(format!(
-            "HTTP request returned error status: {}. Check that the URL is accessible.",
-            status
-        ));
-    }
-
-    let body_bytes = res.body();
-    let body_str = String::from_utf8_lossy(&body_bytes);
-    let clean_str = body_str
-        .strip_prefix('\u{feff}')
-        .unwrap_or(&body_str)
-        .to_string();
-
-    Ok(clean_str)
+    let header = |name: &str| {
+        res.headers()
+            .iter()
+            .find(|(key, _)| key.eq_ignore_ascii_case(name))
+            .map(|(_, value)| value.clone())
+    };
+    Ok(http_fetch::Response {
+        status: res.status_code(),
+        body: res.body(),
+        content_type: header("content-type"),
+        link: header("link"),
+    })
 }
