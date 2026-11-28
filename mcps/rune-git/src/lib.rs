@@ -1,4 +1,5 @@
 pub mod definitions;
+pub mod inspection;
 pub mod operations;
 pub mod types;
 

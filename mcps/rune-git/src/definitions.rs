@@ -3,6 +3,12 @@ use serde_json::json;
 
 pub fn tool_definitions() -> Vec<ToolDefinition> {
     vec![
+        ToolDefinition::new("git_ops", "Inspect the owner-configured local Git repository.", json!({
+            "type": "object", "required": ["operation"], "additionalProperties": false,
+            "properties": {
+                "operation": {"type":"string", "enum":["status","diff","diff_staged","log"], "description":"Read-only Git operation."}
+            }
+        })).with_rules(ToolRules::read_only_exec(["git"])),
         ToolDefinition {
             name: "git_status".to_string(),
             description: "Shows the working tree status using host git.".to_string(),
@@ -193,4 +199,29 @@ pub fn tool_definitions() -> Vec<ToolDefinition> {
             rules: Some(ToolRules::read_only()),
         },
     ]
+}
+
+pub fn published_tool_definitions() -> serde_json::Value {
+    json!(tool_definitions().into_iter().map(|tool| {
+        if tool.name != "git_ops" {
+            return serde_json::to_value(tool).expect("serialize tool");
+        }
+        serde_json::to_value(tool.with_output_schema(json!({
+            "type": "object",
+            "properties": {
+                "operation":{"type":"string","description":"Requested inspection."},
+                "entries":{"type":"array","description":"Status rows, commit records, or patch lines.", "items":{
+                    "type":"object",
+                    "properties":{
+                        "text":{"type":"string","description":"Patch line, file path, or commit subject."},
+                        "status":{"type":"string","description":"Two-character porcelain status for a file."},
+                        "commit":{"type":"string","description":"Full commit hash for a log row."}
+                    },
+                    "required":["text"],"additionalProperties":false
+                }},
+                "truncated":{"type":"boolean","description":"The output limit was reached."}
+            },
+            "required":["operation","entries","truncated"], "additionalProperties":false
+        }))).expect("serialize tool")
+    }).collect::<Vec<_>>())
 }

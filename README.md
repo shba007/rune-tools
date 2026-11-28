@@ -367,6 +367,11 @@ cargo xtask test rune-filesystem
 cargo xtask build-all
 ```
 
+Run plugin tests from the repository root. Each `cargo xtask test` invocation
+gives the test process its own scratch directory under `temp/tool-tests/` and
+removes it on exit. Keep local fixtures under `temp/fixtures/`, saved test
+logs under `temp/test-logs/`, and local static assets under `temp/static/`.
+
 ### Creating a New Plugin
 
 1. Create a directory `plugins/rune-<name>/` with standard module separation:

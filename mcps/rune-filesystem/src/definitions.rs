@@ -33,6 +33,24 @@ fn output_schema(name: &str) -> Option<Value> {
     let flag = |description: &str| json!({"type": "boolean", "description": description});
     let mut properties = json!({"content": content});
     match name {
+        "grep_search" => {
+            return Some(json!({
+                "type": "object",
+                "properties": {
+                    "matches": {"type": "array", "description": "Matching lines in traversal order.", "items": {
+                        "type": "object",
+                        "properties": {
+                            "path": {"type": "string", "description": "Path relative to allowed_dir."},
+                            "line": {"type": "integer", "minimum": 1, "description": "One-based line number."},
+                            "text": {"type": "string", "description": "Matching line or its bounded preview."}
+                        },
+                        "required": ["path", "line", "text"], "additionalProperties": false
+                    }},
+                    "truncated": {"type": "boolean", "description": "A search, file, or result limit was reached."}
+                },
+                "required": ["matches", "truncated"], "additionalProperties": false
+            }));
+        }
         "read_media_file" => return None,
         "read_text_file" => {
             properties["lineOffset"] = count("Zero-based line offset of the returned page.");
@@ -109,6 +127,18 @@ fn output_schema(name: &str) -> Option<Value> {
 
 pub fn tool_definitions() -> Vec<ToolDefinition> {
     vec![
+        ToolDefinition::new(
+            "grep_search",
+            "Find matching lines in UTF-8 files under the configured root.",
+            json!({
+                "type": "object", "required": ["pattern"], "additionalProperties": false,
+                "properties": {
+                    "pattern": {"type": "string", "maxLength": 1024, "description": "Regular expression to match on individual lines."},
+                    "path": {"type": "string", "description": "File or directory within allowed_dir; defaults to the root."},
+                    "literal": {"type": "boolean", "description": "Treat the pattern as plain text."}
+                }
+            }),
+        ).with_rules(approved_read()),
         ToolDefinition {
             name: "read_text_file".to_string(),
             description: "Read a UTF-8 text file inside the host-configured allowed_dir. Requires a root. Files are limited to 8 MiB; each page to 2000 lines and 64 KiB of content. Use head/tail or lineOffset/lineLimit.".to_string(),

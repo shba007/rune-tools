@@ -15,6 +15,7 @@ members = [
   # "mcps/rune-print",
   # "mcps/rune-scan",
   "mcps/rune-sequential-thinking",
+  "mcps/rune-shell",
   "mcps/rune-slides",
   # "mcps/rune-ssh",
   "mcps/rune-time",

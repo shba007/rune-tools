@@ -36,10 +36,10 @@ fn assert_properties(schema: &Value) {
 #[test]
 fn schemas_preserve_inputs_rules_and_the_media_exception() {
     let tools = definitions::published_tool_definitions();
-    assert_eq!(tools.len(), 13);
+    assert_eq!(tools.len(), 14);
     assert_eq!(
         tools.iter().filter(|t| t.output_schema.is_some()).count(),
-        12
+        13
     );
     for (tool, base) in tools.iter().zip(definitions::tool_definitions()) {
         let mut published = serde_json::to_value(tool).unwrap();

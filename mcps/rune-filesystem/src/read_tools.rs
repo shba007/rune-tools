@@ -23,6 +23,7 @@ pub(crate) fn is_read_tool(name: &str) -> bool {
             | "list_directory_with_sizes"
             | "directory_tree"
             | "search_files"
+            | "grep_search"
             | "get_file_info"
     )
 }
@@ -88,6 +89,7 @@ pub(crate) fn run(
         );
     }
     match request.name.as_str() {
+        "grep_search" => crate::grep::search(args, root, fs),
         "read_text_file" => {
             let path = args
                 .get("path")

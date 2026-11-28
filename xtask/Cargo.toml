@@ -18,8 +18,6 @@ serde = { workspace = true }
 sha2 = "0.11"
 dotenvy = "0.15"
 reqwest.workspace = true
-
-[dev-dependencies]
 tempfile.workspace = true
 
 # Installs .cargo-husky/hooks/* into .git/hooks when xtask's tests are built.

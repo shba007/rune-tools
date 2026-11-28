@@ -259,6 +259,10 @@ fn execute_tool_inner(
             listing,
         );
     }
+    if request.name == "grep_search" && get_allowed_root().is_none_or(|root| root.trim().is_empty())
+    {
+        return Err("Configure allowed_dir before searching files".into());
+    }
     if crate::read_tools::is_read_tool(&request.name)
         && let Some(root) = get_allowed_root().filter(|r| !r.trim().is_empty())
     {

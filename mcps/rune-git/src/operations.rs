@@ -99,7 +99,22 @@ fn run_git(args: &[&str], repo_path: Option<&str>) -> Result<String, String> {
     }
 }
 
+pub fn call_tool(request: ToolCallRequest) -> Result<Value, String> {
+    if request.name != "git_ops" {
+        return execute_tool(request);
+    }
+    Ok(match execute_tool(request) {
+        Ok(value) => {
+            rune_pdk::structured_tool_result(value.to_string(), value.as_object().unwrap().clone())
+        }
+        Err(error) => rune_pdk::tool_error(error),
+    })
+}
+
 pub fn execute_tool(request: ToolCallRequest) -> Result<Value, String> {
+    if request.name == "git_ops" {
+        return crate::inspection::configured(&request.arguments);
+    }
     let repo_arg = get_str_arg(&request.arguments, "repoPath", "repo_path");
     let repo_ref = repo_arg.as_deref();
 

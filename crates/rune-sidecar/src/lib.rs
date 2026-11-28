@@ -7,6 +7,9 @@ use std::io::{self, BufRead, Write};
 pub trait SidecarHandler {
     fn info(&self) -> Value;
     fn list_tools(&self) -> Vec<ToolDefinition>;
+    fn published_tools(&self) -> Value {
+        json!(self.list_tools())
+    }
     fn call_tool(&self, req: ToolCallRequest) -> Result<Value, String>;
 
     fn list_resources(&self) -> Vec<ResourceDefinition> {
@@ -64,8 +67,7 @@ pub fn run_stdio<H: SidecarHandler>(handler: H) -> io::Result<()> {
                         format_response(id, Ok(info_val))
                     }
                     "list_tools" | "mcp_list_tools" | "tools/list" => {
-                        let tools = handler.list_tools();
-                        format_response(id, Ok(json!(tools)))
+                        format_response(id, Ok(handler.published_tools()))
                     }
                     "call_tool" | "mcp_call_tool" | "tools/call" => {
                         let tool_req = if let Some(params) = req.params {

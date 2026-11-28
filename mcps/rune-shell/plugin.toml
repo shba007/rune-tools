@@ -1,0 +1,50 @@
+[plugin]
+name = "rune-shell"
+version = "0.1.0"
+execution_model = "native"
+description = "Run approved project test recipes and evaluate verification snippets in local containers"
+authors = ["Shirsendu Bairagi"]
+license = "MIT"
+
+[capabilities]
+network_hosts = []
+exec = { allowed_binaries = ["docker"] }
+
+[configuration]
+schema_version = 1
+
+[configuration.fields.shell_enabled]
+type = "boolean"
+description = "Opt in to local container execution."
+env = ["RUNE_SHELL_ENABLED"]
+default = false
+
+[configuration.fields.shell_project_root]
+type = "string"
+description = "Trusted project checkout to mount read-only for test recipes."
+env = ["RUNE_SHELL_PROJECT_ROOT"]
+
+[configuration.fields.pytest_image]
+type = "string"
+description = "Preloaded image ID containing Python and pytest."
+env = ["RUNE_SHELL_PYTEST_IMAGE"]
+
+[configuration.fields.cargo_image]
+type = "string"
+description = "Preloaded image ID containing Rust and the project's cached dependencies."
+env = ["RUNE_SHELL_CARGO_IMAGE"]
+
+[configuration.fields.bun_image]
+type = "string"
+description = "Preloaded image ID containing Bun and project dependencies."
+env = ["RUNE_SHELL_BUN_IMAGE"]
+
+[configuration.fields.python_image]
+type = "string"
+description = "Preloaded image ID containing Python for isolated snippets."
+env = ["RUNE_SHELL_PYTHON_IMAGE"]
+
+[configuration.fields.js_image]
+type = "string"
+description = "Preloaded image ID containing Node.js for isolated snippets."
+env = ["RUNE_SHELL_JS_IMAGE"]

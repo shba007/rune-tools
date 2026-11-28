@@ -541,35 +541,19 @@ fn test_resolve_path_relative_prefix() {
 
 #[test]
 fn test_resolve_path_strips_redundant_allowed_root() {
-    let root = Some("D:/Projects/Public/rune/code-tools/temp/cookies");
+    let root = Some("D:/fixture/cookies");
 
     let p1 = resolve_path_with_root("index.html", root).unwrap();
-    assert_eq!(
-        p1,
-        PathBuf::from("D:/Projects/Public/rune/code-tools/temp/cookies/index.html")
-    );
+    assert_eq!(p1, PathBuf::from("D:/fixture/cookies/index.html"));
 
     let p2 = resolve_path_with_root("images/screenshots", root).unwrap();
-    assert_eq!(
-        p2,
-        PathBuf::from("D:/Projects/Public/rune/code-tools/temp/cookies/images/screenshots")
-    );
+    assert_eq!(p2, PathBuf::from("D:/fixture/cookies/images/screenshots"));
 
     let p3 = resolve_path_with_root("./images/screenshots", root).unwrap();
-    assert_eq!(
-        p3,
-        PathBuf::from("D:/Projects/Public/rune/code-tools/temp/cookies/images/screenshots")
-    );
+    assert_eq!(p3, PathBuf::from("D:/fixture/cookies/images/screenshots"));
 
-    let p4 = resolve_path_with_root(
-        "D:/Projects/Public/rune/code-tools/temp/cookies/photo.png",
-        root,
-    )
-    .unwrap();
-    assert_eq!(
-        p4,
-        PathBuf::from("D:/Projects/Public/rune/code-tools/temp/cookies/photo.png")
-    );
+    let p4 = resolve_path_with_root("D:/fixture/cookies/photo.png", root).unwrap();
+    assert_eq!(p4, PathBuf::from("D:/fixture/cookies/photo.png"));
 
     let p5 = resolve_path_with_root("C:/Windows/System32", root);
     assert!(p5.is_err());

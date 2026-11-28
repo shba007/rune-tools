@@ -41,6 +41,16 @@ pub fn test_plugin(name: &str) -> bool {
         }
         c
     };
+    let scratch = match test_scratch() {
+        Ok(dir) => dir,
+        Err(error) => {
+            eprintln!("Cannot prepare tool test directory under temp/tool-tests: {error}");
+            return false;
+        }
+    };
+    for key in ["TEMP", "TMP", "TMPDIR"] {
+        command.env(key, scratch.path());
+    }
     command.args([
         "test",
         "--locked",
@@ -50,7 +60,69 @@ pub fn test_plugin(name: &str) -> bool {
         "--",
         "--show-output",
     ]);
-    command.status().is_ok_and(|s| s.success())
+    let passed = command.status().is_ok_and(|s| s.success());
+    if let Err(error) = clean_test_scratch(scratch) {
+        eprintln!("Cannot clean tool test directory under temp/tool-tests: {error}");
+        return false;
+    }
+    passed
+}
+
+fn test_scratch() -> std::io::Result<tempfile::TempDir> {
+    let root = std::path::Path::new("temp/tool-tests");
+    std::fs::create_dir_all(root)?;
+    tempfile::Builder::new()
+        .prefix("run-")
+        .tempdir_in(std::path::absolute(root)?)
+}
+
+#[cfg(not(windows))]
+fn clean_test_scratch(scratch: tempfile::TempDir) -> std::io::Result<()> {
+    scratch.close()
+}
+
+#[cfg(windows)]
+fn clean_test_scratch(scratch: tempfile::TempDir) -> std::io::Result<()> {
+    use std::os::windows::fs::MetadataExt;
+    use std::path::Path;
+
+    // Git creates read-only object files on Windows. Clear the attribute in
+    // the owned scratch directory only, without traversing reparse points.
+    #[allow(
+        clippy::permissions_set_readonly_false,
+        reason = "Windows-only cleanup clears the read-only attribute without changing Unix mode bits"
+    )]
+    fn make_removable(dir: &Path) -> std::io::Result<()> {
+        const REPARSE_POINT: u32 = 0x400;
+        for entry in std::fs::read_dir(dir)? {
+            let path = entry?.path();
+            let meta = std::fs::symlink_metadata(&path)?;
+            if meta.file_attributes() & REPARSE_POINT != 0 {
+                continue;
+            }
+            let mut permissions = meta.permissions();
+            if permissions.readonly() {
+                permissions.set_readonly(false);
+                std::fs::set_permissions(&path, permissions)?;
+            }
+            if meta.is_dir() {
+                make_removable(&path)?;
+            }
+        }
+        Ok(())
+    }
+
+    let path = scratch.path().to_owned();
+    match scratch.close() {
+        Err(error) if error.kind() == std::io::ErrorKind::PermissionDenied => {
+            if std::fs::symlink_metadata(&path)?.file_attributes() & 0x400 != 0 {
+                return Err(error);
+            }
+            make_removable(&path)?;
+            std::fs::remove_dir_all(&path)
+        }
+        result => result,
+    }
 }
 pub fn requirements() -> crate::release::Result<()> {
     let mut encrypted = false;

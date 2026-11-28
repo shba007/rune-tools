@@ -18,8 +18,12 @@ impl SidecarHandler for GitSidecar {
         definitions::tool_definitions()
     }
 
+    fn published_tools(&self) -> Value {
+        definitions::published_tool_definitions()
+    }
+
     fn call_tool(&self, req: ToolCallRequest) -> Result<Value, String> {
-        operations::execute_tool(req)
+        operations::call_tool(req)
     }
 }
 

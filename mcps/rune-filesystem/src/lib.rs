@@ -1,5 +1,6 @@
 pub mod access;
 pub mod definitions;
+mod grep;
 pub mod operations;
 mod output;
 pub mod pilot_reads;

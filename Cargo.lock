@@ -4012,6 +4012,7 @@ dependencies = [
  "glob-match",
  "jsonschema",
  "mime_guess",
+ "regex",
  "rune-pdk",
  "serde",
  "serde_json",
@@ -4075,6 +4076,17 @@ dependencies = [
  "extism-pdk",
  "rune-pdk",
  "serde",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
+name = "rune-shell"
+version = "0.1.0"
+dependencies = [
+ "jsonschema",
+ "rune-pdk",
+ "rune-sidecar",
  "serde_json",
  "tempfile",
 ]

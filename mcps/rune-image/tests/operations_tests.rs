@@ -1,14 +1,27 @@
 use rune_image::operations::{
-    execute_tool, extract_domain_and_stem, find_cookie_file_in_dir, resolve_cookie_arg, resolve_dir,
+    execute_tool as execute_image_tool, extract_domain_and_stem, find_cookie_file_in_dir,
+    resolve_cookie_arg, resolve_dir,
 };
 use rune_pdk::ToolCallRequest;
-use serde_json::json;
+use serde_json::{Value, json};
 use std::fs;
 use std::path::{Path, PathBuf};
 use tempfile::tempdir;
 
 const TEST_BASE_DIR: &str = r"../../temp";
 const TEST_GALLERY_URL: &str = "https://www.reddit.com/r/LocalLLaMA/comments/1ve4uoe/daniel_han_of_unsloth_validates_qwen3827b_will/";
+
+fn execute_tool(mut request: ToolCallRequest) -> Result<Value, String> {
+    if request.name != "compare_images"
+        || request.arguments.get("outputPath").is_some()
+        || request.arguments.get("output_path").is_some()
+    {
+        return execute_image_tool(request);
+    }
+    let scratch = tempdir().map_err(|error| error.to_string())?;
+    request.arguments["outputPath"] = json!(scratch.path().join("diff.png"));
+    execute_image_tool(request)
+}
 
 fn get_workspace_dir() -> PathBuf {
     let base = PathBuf::from(TEST_BASE_DIR);
@@ -250,8 +263,8 @@ fn test_compare_images_invalid_threshold_negative() {
     let req = ToolCallRequest {
         name: "compare_images".to_string(),
         arguments: json!({
-            "image1Path": "D:/Projects/Public/rune/code-tools/temp/images/test.png",
-            "image2Path": "D:/Projects/Public/rune/code-tools/temp/images/test-2.png",
+            "image1Path": "../../temp/images/test.png",
+            "image2Path": "../../temp/images/test-2.png",
             "threshold": -0.5
         }),
     };
@@ -264,8 +277,8 @@ fn test_compare_images_with_threshold() {
     let req = ToolCallRequest {
         name: "compare_images".to_string(),
         arguments: json!({
-            "image1Path": "D:/Projects/Public/rune/code-tools/temp/images/test.png",
-            "image2Path": "D:/Projects/Public/rune/code-tools/temp/images/test-2.png",
+            "image1Path": "../../temp/images/test.png",
+            "image2Path": "../../temp/images/test-2.png",
             "threshold": 0.1
         }),
     };
@@ -283,7 +296,7 @@ fn test_compare_images_different_formats() {
         name: "compare_images".to_string(),
         arguments: json!({
             "image1Path": "/path/to/image1.jpg",
-            "image2Path": "D:/Projects/Public/rune/code-tools/temp/images/test-2.png",
+            "image2Path": "../../temp/images/test-2.png",
             "algorithm": "rms"
         }),
     };
@@ -318,8 +331,8 @@ fn test_compare_images_rms_algorithm() {
     let req = ToolCallRequest {
         name: "compare_images".to_string(),
         arguments: json!({
-            "image1Path": "D:/Projects/Public/rune/code-tools/temp/images/test.png",
-            "image2Path": "D:/Projects/Public/rune/code-tools/temp/images/test-2.png",
+            "image1Path": "../../temp/images/test.png",
+            "image2Path": "../../temp/images/test-2.png",
             "algorithm": "rms"
         }),
     };
@@ -336,8 +349,8 @@ fn test_compare_images_mssim_algorithm() {
     let req = ToolCallRequest {
         name: "compare_images".to_string(),
         arguments: json!({
-            "image1Path": "D:/Projects/Public/rune/code-tools/temp/images/test.png",
-            "image2Path": "D:/Projects/Public/rune/code-tools/temp/images/test-2.png",
+            "image1Path": "../../temp/images/test.png",
+            "image2Path": "../../temp/images/test-2.png",
             "algorithm": "mssim"
         }),
     };
@@ -354,8 +367,8 @@ fn test_compare_images_perceptual_algorithm() {
     let req = ToolCallRequest {
         name: "compare_images".to_string(),
         arguments: json!({
-            "image1Path": "D:/Projects/Public/rune/code-tools/temp/images/test.png",
-            "image2Path": "D:/Projects/Public/rune/code-tools/temp/images/test-2.png",
+            "image1Path": "../../temp/images/test.png",
+            "image2Path": "../../temp/images/test-2.png",
             "algorithm": "perceptual"
         }),
     };
@@ -372,8 +385,8 @@ fn test_compare_images_default_algorithm() {
     let req = ToolCallRequest {
         name: "compare_images".to_string(),
         arguments: json!({
-            "image1Path": "D:/Projects/Public/rune/code-tools/temp/images/test.png",
-            "image2Path": "D:/Projects/Public/rune/code-tools/temp/images/test-2.png"
+            "image1Path": "../../temp/images/test.png",
+            "image2Path": "../../temp/images/test-2.png"
         }),
     };
     let res = execute_tool(req);
@@ -408,7 +421,7 @@ fn test_compare_images_svg_mixed_with_png() {
         name: "compare_images".to_string(),
         arguments: json!({
             "image1Path": "/path/to/image1.svg",
-            "image2Path": "D:/Projects/Public/rune/code-tools/temp/images/test-2.png",
+            "image2Path": "../../temp/images/test-2.png",
             "algorithm": "rms"
         }),
     };
@@ -443,8 +456,8 @@ fn test_compare_images_with_min_threshold() {
     let req = ToolCallRequest {
         name: "compare_images".to_string(),
         arguments: json!({
-            "image1Path": "D:/Projects/Public/rune/code-tools/temp/images/test.png",
-            "image2Path": "D:/Projects/Public/rune/code-tools/temp/images/test-2.png",
+            "image1Path": "../../temp/images/test.png",
+            "image2Path": "../../temp/images/test-2.png",
             "threshold": 0.0
         }),
     };
@@ -458,12 +471,13 @@ fn test_compare_images_with_min_threshold() {
 
 #[test]
 fn test_compare_images_output_path_handling() {
+    let output_dir = tempdir().unwrap();
     let req = ToolCallRequest {
         name: "compare_images".to_string(),
         arguments: json!({
-            "image1Path": "D:/Projects/Public/rune/code-tools/temp/images/test.png",
-            "image2Path": "D:/Projects/Public/rune/code-tools/temp/images/test-2.png",
-            "outputPath": "D:/test/output.png"
+            "image1Path": "../../temp/images/test.png",
+            "image2Path": "../../temp/images/test-2.png",
+            "outputPath": output_dir.path().join("output.png")
         }),
     };
     let res = execute_tool(req);
@@ -504,12 +518,13 @@ fn test_compare_images_all_formats() {
 
 #[test]
 fn test_compare_images_relative_path_output() {
+    let output_dir = tempdir().unwrap();
     let req = ToolCallRequest {
         name: "compare_images".to_string(),
         arguments: json!({
-            "image1Path": "D:/Projects/Public/rune/code-tools/temp/images/test.png",
-            "image2Path": "D:/Projects/Public/rune/code-tools/temp/images/test-2.png",
-            "outputPath": "./diff_output.png"
+            "image1Path": "../../temp/images/test.png",
+            "image2Path": "../../temp/images/test-2.png",
+            "outputPath": output_dir.path().join("diff_output.png")
         }),
     };
     let res = execute_tool(req);
@@ -545,7 +560,7 @@ fn test_compare_images_empty_path() {
         name: "compare_images".to_string(),
         arguments: json!({
             "image1Path": "",
-            "image2Path": "D:/Projects/Public/rune/code-tools/temp/images/test-2.png"
+            "image2Path": "../../temp/images/test-2.png"
         }),
     };
     let res = execute_tool(req);
