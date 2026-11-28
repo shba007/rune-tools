@@ -1,0 +1,16 @@
+[plugin]
+name = "rune-agenda"
+version = "0.1.0"
+execution_model = "native"
+description = "Local calendar and task management with conflict-aware scheduling"
+authors = ["Shirsendu Bairagi"]
+license = "MIT"
+
+[configuration]
+schema_version = 1
+
+[configuration.fields.agenda_database]
+type = "string"
+description = "Absolute path to a dedicated local agenda SQLite file."
+required = true
+env = ["RUNE_AGENDA_DATABASE"]

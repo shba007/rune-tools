@@ -1,0 +1,20 @@
+[package]
+name = "rune-agenda"
+description = "Local calendar and task management with conflict-aware scheduling"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "rune-agenda-native"
+path = "src/main.rs"
+
+[dependencies]
+chrono.workspace = true
+rune-pdk.workspace = true
+rune-sidecar.workspace = true
+rusqlite = { version = "0.40.2", features = ["bundled"] }
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

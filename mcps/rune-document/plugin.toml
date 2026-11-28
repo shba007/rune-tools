@@ -1,0 +1,19 @@
+[plugin]
+name = "rune-document"
+version = "0.1.0"
+execution_model = "native"
+description = "Scoped structured extraction from PDF, CSV, and JSON files"
+authors = ["Shirsendu Bairagi"]
+license = "MIT"
+
+[capabilities]
+filesystem = { mode = "scoped", root_param = "allowed_dir" }
+
+[configuration]
+schema_version = 1
+
+[configuration.fields.allowed_dir]
+type = "string"
+description = "Absolute owner-selected directory containing documents to extract."
+required = true
+env = ["ALLOWED_DIR"]
