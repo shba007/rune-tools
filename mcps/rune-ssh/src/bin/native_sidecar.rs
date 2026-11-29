@@ -24,8 +24,19 @@ impl SidecarHandler for SshHandler {
         definitions::tool_definitions()
     }
 
+    fn published_tools(&self) -> Value {
+        json!(definitions::published_tools())
+    }
+
     fn call_tool(&self, req: ToolCallRequest) -> Result<Value, String> {
-        operations::execute_tool(req)
+        Ok(match operations::execute_tool(req) {
+            Ok(Value::Object(fields)) => {
+                let text = serde_json::to_string(&fields).map_err(|error| error.to_string())?;
+                rune_pdk::structured_tool_result(text, fields)
+            }
+            Ok(_) => unreachable!("all SSH tools return objects"),
+            Err(error) => rune_pdk::tool_error(error),
+        })
     }
 }
 

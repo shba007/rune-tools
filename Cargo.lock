@@ -2561,6 +2561,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "libssh2-sys"
+version = "0.3.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fce5a0b125f6aeac93b304b35f7f1e9f054aad29ddac57091928e41df3ccd233"
+dependencies = [
+ "cc",
+ "libc",
+ "libz-sys",
+ "openssl-sys",
+ "pkg-config",
+ "semver",
+ "vcpkg",
+]
+
+[[package]]
 name = "libz-sys"
 version = "1.1.29"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4251,6 +4266,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "rune-ssh"
+version = "0.1.1"
+dependencies = [
+ "base64 0.22.1",
+ "cap-std",
+ "extism-pdk",
+ "getrandom 0.4.3",
+ "rune-pdk",
+ "rune-sidecar",
+ "serde",
+ "serde_json",
+ "ssh2",
+ "tempfile",
+]
+
+[[package]]
 name = "rune-time"
 version = "0.4.0"
 dependencies = [
@@ -4732,6 +4763,18 @@ dependencies = [
  "js-sys",
  "rsqlite-vfs",
  "wasm-bindgen",
+]
+
+[[package]]
+name = "ssh2"
+version = "0.9.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c85be00ec7fc67b19b590c6eb3cfb03c9ab663923fa8bdd18b7e1ba3a414a210"
+dependencies = [
+ "bitflags 2.13.1",
+ "libc",
+ "libssh2-sys",
+ "parking_lot",
 ]
 
 [[package]]

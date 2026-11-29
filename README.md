@@ -101,10 +101,10 @@ Every plugin enforces a strict internal separation between declarative MCP schem
 |:---|:---:|:---:|:---|:---:|:---|:---:|
 | [`rune-print`](plugins/rune-print/) | `0.2.0` | Direct Native | OS Print Spooler (CUPS / WinSpool) | 4 | Draft (commented out in `Cargo.toml`) | [README](plugins/rune-print/README.md) |
 | [`rune-scan`](plugins/rune-scan/) | `0.1.0` | Direct Native | eSCL AirScan / mDNS | 2 | Draft (commented out in `Cargo.toml`) | [README](plugins/rune-scan/README.md) |
-| [`rune-ssh`](plugins/rune-ssh/) | `0.1.0` | Direct Native | SSH / SFTP | 3 | Draft (commented out in `Cargo.toml`) | [README](plugins/rune-ssh/README.md) |
+| [`rune-ssh`](mcps/rune-ssh/) | `0.1.1` | Direct Native | SSH / SFTP | 5 | Active | [README](mcps/rune-ssh/README.md) |
 
 > [!NOTE]
-> - **Active vs Draft Plugins**: The 14 active plugins are fully tested and built as part of the Cargo workspace. `rune-print`, `rune-scan`, and `rune-ssh` are preserved in the repository in `plugins/` as reference implementations but are commented out in `Cargo.toml` workspace members.
+> - **Active vs Draft Plugins**: Active plugins are Cargo workspace members. The reference implementations `rune-print` and `rune-scan` are excluded from the workspace.
 > - **Non-existent Plugins**: `game-engine` does **not** exist in this repository.
 > - **Naming**: The Figma canvas integration is `rune-figma` (previously referenced in some draft documentation as `rune-design`).
 

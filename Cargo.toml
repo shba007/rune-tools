@@ -20,7 +20,7 @@ members = [
   "mcps/rune-shell",
   "mcps/rune-slides",
   "mcps/rune-sqlite",
-  # "mcps/rune-ssh",
+  "mcps/rune-ssh",
   "mcps/rune-time",
   "mcps/rune-video",
   "xtask",

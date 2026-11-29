@@ -1,5 +1,14 @@
-# plugins/rune-ssh/plugin.toml
-[capabilities]
-network_hosts = []
-filesystem = { mode = "scoped", root_param = "allowed_dir" }
-exec = { allowed_binaries = ["rune-ssh-native"] }
+[plugin]
+name = "rune-ssh"
+version = "0.1.1"
+execution_model = "native"
+description = "Run configured SSH commands and transfer files using SFTP"
+license = "MIT"
+
+[configuration]
+schema_version = 1
+
+[configuration.fields.ssh_profiles_file]
+type = "string"
+description = "Absolute path to an operator-managed SSH profiles JSON file."
+env = ["RUNE_SSH_PROFILES_FILE"]

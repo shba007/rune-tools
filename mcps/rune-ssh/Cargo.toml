@@ -22,6 +22,9 @@ serde.workspace = true
 serde_json.workspace = true
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+base64 = "0.22"
+cap-std = "3.4.6"
+getrandom = "0.4"
 rune-sidecar = { path = "../../crates/rune-sidecar" }
 ssh2 = "0.9"
 

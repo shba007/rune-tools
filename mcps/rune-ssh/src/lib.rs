@@ -1,5 +1,11 @@
 pub mod definitions;
 pub mod operations;
+#[cfg(not(target_arch = "wasm32"))]
+mod profile;
+#[cfg(not(target_arch = "wasm32"))]
+mod session;
+#[cfg(not(target_arch = "wasm32"))]
+mod transfer;
 pub mod types;
 
 #[cfg(target_arch = "wasm32")]
